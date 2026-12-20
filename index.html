@@ -1,1 +1,682 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WireGuard4582 - پنل مدیریت و اشتراک</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef7fb;
+    --card: #ffffff;
+    --primary: #00b4d8;
+    --primary-dark: #0077b6;
+    --accent: #0096c7;
+    --purple: #6c5ce7;
+    --orange: #ff9f1a;
+    --success: #10b981;
+    --success-bg: #d1fae5;
+    --danger: #ef4444;
+    --danger-bg: #fee2e2;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 8px 24px rgba(0, 119, 182, 0.08);
+    --radius: 20px;
+  }
 
+  * {
+    box-sizing: border-box;
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: linear-gradient(135deg, #e0f4fc 0%, #f4fafd 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* Header Bar */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 16px rgba(0, 119, 182, 0.06);
+    border-bottom: 1px solid rgba(0, 180, 216, 0.12);
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: transform 0.15s ease, opacity 0.15s;
+  }
+
+  .icon-btn:active { transform: scale(0.92); }
+  .btn-menu { background: linear-gradient(135deg, #00c6ff, #0072ff); color: #fff; box-shadow: 0 4px 12px rgba(0, 114, 255, 0.25); }
+  .btn-settings { background: #e0f2fe; color: #0284c7; }
+  .btn-power { background: #fee2e2; color: #ef4444; }
+  .btn-crown { background: linear-gradient(135deg, #00b4d8, #0077b6); color: #1e293b; box-shadow: 0 4px 12px rgba(0, 180, 216, 0.3); }
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 17px;
+    background: linear-gradient(90deg, #0077b6, #00b4d8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Container */
+  .container {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Sidebar Drawer */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 90;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .overlay.show { display: block; opacity: 1; }
+
+  .drawer {
+    position: fixed;
+    top: 16px;
+    right: -320px;
+    bottom: 16px;
+    width: 280px;
+    background: #fff;
+    border-radius: 26px;
+    z-index: 100;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer.open { right: 16px; }
+
+  .drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .drawer-header h2 {
+    font-size: 19px;
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: none;
+    background: #fee2e2;
+    color: #ef4444;
+    font-size: 18px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .nav-btn {
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    background: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+    box-shadow: 0 6px 14px rgba(0, 114, 255, 0.18);
+    transition: transform 0.15s;
+  }
+  .nav-btn.alt { background: linear-gradient(90deg, #00b4d8 0%, #006d8f 100%); }
+  .nav-btn:active { transform: scale(0.97); }
+  .drawer-footer {
+    text-align: center;
+    color: #0284c7;
+    font-weight: 700;
+    font-size: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  /* Cards & Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 14px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #fff;
+  }
+  .bg-blue { background: linear-gradient(135deg, #00b4d8, #0077b6); }
+  .bg-green { background: linear-gradient(135deg, #10b981, #059669); }
+  .bg-slate { background: linear-gradient(135deg, #64748b, #475569); }
+
+  .stat-title { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--text); }
+  .stat-sub { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+
+  .panel-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 18px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .link-btn { color: var(--primary-dark); font-size: 13px; font-weight: 700; cursor: pointer; background: none; border: none; }
+
+  /* Activity / Recent List */
+  .recent-item {
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    border: 1px solid #f1f5f9;
+  }
+  .recent-left { display: flex; align-items: center; gap: 12px; }
+  .shield-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #00c6ff, #0077b6);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .recent-name { font-weight: 800; font-size: 14px; color: var(--text); }
+  .recent-sub { font-size: 11px; color: var(--muted); }
+  .recent-date { font-size: 11px; color: #94a3b8; direction: ltr; }
+
+  /* Forms */
+  .form-group { margin-bottom: 15px; }
+  .form-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 7px;
+  }
+  .form-control {
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .form-control:focus { border-color: var(--primary); background: #fff; }
+  textarea.form-control { min-height: 110px; font-family: monospace; font-size: 12px; direction: ltr; text-align: left; }
+
+  .server-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .server-chip {
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  .server-chip input { accent-color: var(--primary-dark); width: 16px; height: 16px; }
+  .server-chip.selected {
+    border-color: var(--primary);
+    background: #e0f7fc;
+    color: var(--primary-dark);
+  }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    box-shadow: 0 8px 18px rgba(0, 114, 255, 0.25);
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .submit-btn.green { background: linear-gradient(90deg, #10b981, #059669); box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25); }
+  .submit-btn.purple { background: linear-gradient(90deg, #3b82f6, #6c5ce7); box-shadow: 0 8px 18px rgba(108, 92, 231, 0.25); }
+  .submit-btn.orange { background: linear-gradient(90deg, #fb923c, #f97316); box-shadow: 0 8px 18px rgba(249, 115, 22, 0.25); }
+  .submit-btn.light { background: #eef2f6; color: #334155; box-shadow: none; }
+  .submit-btn:active { transform: scale(0.98); }
+
+  /* Users List Table-like Cards */
+  .user-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .user-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .user-name { font-size: 15px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .user-meta { font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge.active { background: var(--success-bg); color: #047857; }
+  .badge.inactive { background: var(--danger-bg); color: #b91c1c; }
+
+  .user-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .act-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .act-dl { background: #e0f2fe; color: #0369a1; }
+  .act-sub { background: #ede9fe; color: #5b21b6; }
+  .act-toggle { background: #fef3c7; color: #92400e; }
+  .act-edit { background: #dcfce7; color: #166534; }
+  .act-del { background: #fee2e2; color: #b91c1c; }
+  .act-view { background: #e2e8f0; color: #1e293b; }
+
+  /* APN Grid */
+  .apn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .apn-box {
+    background: #94a3b8;
+    color: #fff;
+    text-align: center;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .apn-result {
+    background: #f1f5f9;
+    border-radius: 14px;
+    padding: 14px;
+    font-family: monospace;
+    font-size: 13px;
+    direction: ltr;
+    text-align: left;
+    color: #0f172a;
+    word-break: break-all;
+  }
+
+  /* Subscription View (Client Side) */
+  .sub-hero {
+    background: var(--card);
+    border-radius: 26px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .progress-ring-wrap {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    margin: 16px auto;
+  }
+  .progress-ring-wrap svg {
+    transform: rotate(-90deg);
+    width: 170px;
+    height: 170px;
+  }
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-percent { font-size: 34px; font-weight: 800; color: #0284c7; }
+  .ring-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .time-pill {
+    background: #eaf4fb;
+    color: #0284c7;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-key { color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .info-val { font-weight: 800; color: var(--text); direction: ltr; }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.5);
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-card {
+    background: #fff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 24px;
+    padding: 20px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+  .brand-footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 22px;
+    font-weight: 600;
+  }
+  .brand-footer a { color: #0284c7; text-decoration: none; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<!-- Admin Top Header -->
+<header class="top-bar" id="adminHeader">
+  <div class="top-actions">
+    <button class="icon-btn btn-menu" onclick="toggleDrawer()" title="منو">☰</button>
+    <button class="icon-btn btn-settings" onclick="showView('settings')" title="تنظیمات">⚙️</button>
+    <button class="icon-btn btn-power" onclick="showToast('پنل مدیریت WireGuard4582 فعال است')" title="وضعیت">⏻</button>
+  </div>
+  <div class="brand-title">WireGuard4582</div>
+  <button class="icon-btn btn-crown" onclick="showView('dashboard')" title="داشبورد">👑</button>
+</header>
+
+<!-- Sidebar Drawer -->
+<div class="overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h2>منوی مدیریت</h2>
+    <button class="close-btn" onclick="toggleDrawer()">×</button>
+  </div>
+  <div class="nav-list">
+    <button class="nav-btn" onclick="navTo('dashboard')"><span>داشبورد</span><span>📊</span></button>
+    <button class="nav-btn alt" onclick="navTo('create')"><span>ساخت وایرگارد</span><span>🛡️</span></button>
+    <button class="nav-btn" onclick="navTo('dns')"><span>ساخت DNS</span><span>🌐</span></button>
+    <button class="nav-btn alt" onclick="navTo('apn')"><span>ساخت APN</span><span>📶</span></button>
+    <button class="nav-btn" onclick="navTo('users')"><span>کاربران</span><span>👥</span></button>
+    <button class="nav-btn alt" onclick="navTo('settings')"><span>تنظیمات</span><span>⚙️</span></button>
+  </div>
+  <div class="drawer-footer">WireGuard4582 @</div>
+</aside>
+
+<main class="container">
+
+  <!-- 1. DASHBOARD VIEW -->
+  <section id="view-dashboard" class="view-section active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon bg-green">🛡️</div>
+        <div class="stat-title">کانفیگ‌های فعال</div>
+        <div class="stat-value" id="statActive">0</div>
+        <div class="stat-sub">آماده استفاده</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon bg-blue">📁</div>
+        <div class="stat-title">کل کانفیگ‌ها</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub">تمام اشتراک‌های ثبت‌شده</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon bg-blue">🗄️</div>
+        <div class="stat-title">مجموع حجم</div>
+        <div class="stat-value" id="statVolume">0 GB</div>
+        <div class="stat-sub">حجم اختصاص‌یافته</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon bg-slate">⏱️</div>
+        <div class="stat-title">منقضی / غیرفعال</div>
+        <div class="stat-value" id="statInactive">0</div>
+        <div class="stat-sub">نیازمند تمدید</div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="card-header">
+        <div>
+          <div style="font-size:11px; color:#94a3b8; font-weight:700; letter-spacing:1px;">ACTIVITY</div>
+          <div class="card-title">آخرین کانفیگ‌ها</div>
+        </div>
+        <button class="link-btn" onclick="showView('users')">مشاهده کاربران ←</button>
+      </div>
+      <div id="recentList"></div>
+    </div>
+  </section>
+
+  <!-- 2. CREATE WIREGUARD VIEW -->
+  <section id="view-create" class="view-section">
+    <div class="panel-card">
+      <div class="card-header">
+        <div class="card-title"><span class="shield-badge" style="width:34px;height:34px;font-size:16px;">🛡️</span> ساخت وایرگارد</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🏷️ اسم کانفیگ (دلخواه شما)</label>
+        <input type="text" id="cfgName" class="form-control" placeholder="مثلاً: Ali_Gaming یا Amir5">
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:0;">
+        <div class="form-group">
+          <label class="form-label">🗄️ حجم (GB)</label>
+          <input type="number" id="cfgVolume" class="form-control" value="10" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">📅 زمان (روز)</label>
+          <input type="number" id="cfgDays" class="form-control" value="30" min="1">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🖥️ انتخاب سرورها (امکان انتخاب چند سرور یا همه)</label>
+        <div style="margin-bottom:6px;">
+          <button type="button" class="link-btn" onclick="selectAllServers(true)">انتخاب همه سرورها</button> |
+          <button type="button" class="link-btn" onclick="selectAllServers(false)" style="color:#ef4444;">حذف انتخاب</button>
+        </div>
+        <div class="server-chips" id="serverCheckboxes"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">📶 اپراتور / سیم‌کارت</label>
+        <select id="cfgOperator" class="form-control">
+          <option value="همراه اول">همراه اول</option>
+          <option value="ایرانسل">ایرانسل</option>
+          <option value="رایتل">رایتل</option>
+          <option value="شاتل موبایل">شاتل موبایل</option>
+          <option value="همه اپراتورها">همه اپراتورها / وای‌فای</option>
+        </select>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:0;">
+        <div class="form-group">
+          <label class="form-label">⚙️ MTU</label>
+          <input type="number" id="cfgMtu" class="form-control" value="1400">
+        </div>
+        <div class="form-group">
+          <label class="form-label">🌐 آی‌پی سیم‌کارت (اختیاری)</label>
+          <input type="text" id="cfgIp" class="form-control" placeholder="10.66.224.x/32">
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="createConfig()">ایجاد کانفیگ و لینک ساب</button>
+    </div>
+  </section>
+
+  <!-- 3. USERS LIST VIEW -->
+  <section id="view-users" class="view-section">
+    <div class="panel-card">
+      <div class="card-header">
+        <div class="card-title">👥 مدیریت کاربران</div>
+        <button class="link-btn" onclick="showView('create')">+ ساخت جدید</button>
+      </div>
+      <div class="form-group">
+        <input type="text" id="searchUser" class="form-control" placeholder="جستجوی نام کاربر یا سرور..." oninput="renderUsers()">
+      </div>
+      <div id="usersList"></div>
+    </div>
+  </section>
+
+  <!-- 4. DNS VIEW -->
+  <section id="view-dns" class="view-section">
+    <div class="panel-card">
+      <div class="card-header">
+        <div class="card-title">🌐 ساخت DNS گیمینگ و ضدفیلتر</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">انتخاب اپراتور</label>
+        <select id="dnsOp" class="form-control">
+        
